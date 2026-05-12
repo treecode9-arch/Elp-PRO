@@ -1,0 +1,502 @@
+rules_version='2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ──
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+             && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isCloseuse() {
+      return isAuthenticated()
+             && exists(/databases/$(database)/documents/closeuses/$(request.auth.uid));
+    }
+
+    function isLivreur() {
+      return isAuthenticated()
+             && exists(/databases/$(database)/documents/livreurs/$(request.auth.uid));
+    }
+
+    function isPartenaire() {
+      return isAuthenticated()
+             && exists(/databases/$(database)/documents/partenaires/$(request.auth.uid));
+    }
+
+    function isGestionnaireStock() {
+      return isAuthenticated()
+             && exists(/databases/$(database)/documents/gestionnaires_stock/$(request.auth.uid));
+    }
+
+    function isSecretaire() {
+      return isAuthenticated()
+             && exists(/databases/$(database)/documents/secretaires/$(request.auth.uid));
+    }
+
+    function getCloseuseData() {
+      return get(/databases/$(database)/documents/closeuses/$(request.auth.uid)).data;
+    }
+
+    function getLivreurData() {
+      return get(/databases/$(database)/documents/livreurs/$(request.auth.uid)).data;
+    }
+
+    function getGestionnaireStockData() {
+      return get(/databases/$(database)/documents/gestionnaires_stock/$(request.auth.uid)).data;
+    }
+
+    function getSecretaireData() {
+      return get(/databases/$(database)/documents/secretaires/$(request.auth.uid)).data;
+    }
+
+    function partnerMatches(userData, partenaireId) {
+      return userData != null
+             && (
+               userData.partenaireId == partenaireId
+               || (userData.partenaireIds is list && partenaireId in userData.partenaireIds)
+             );
+    }
+
+    function canAccessPartenaire(partenaireId) {
+      return isAdmin()
+             || (isPartenaire() && request.auth.uid == partenaireId)
+             || (isCloseuse() && partnerMatches(getCloseuseData(), partenaireId))
+             || (isLivreur() && partnerMatches(getLivreurData(), partenaireId))
+             || (isGestionnaireStock() && partnerMatches(getGestionnaireStockData(), partenaireId))
+             || (isSecretaire() && partnerMatches(getSecretaireData(), partenaireId));
+    }
+
+    function canManageStockForPartenaire(partenaireId) {
+      return isAdmin()
+             || (isGestionnaireStock() && partnerMatches(getGestionnaireStockData(), partenaireId));
+    }
+
+    function livreurCanSeeAvailableCommande() {
+      return isLivreur()
+             && resource.data.status == 'en_attente'
+             && partnerMatches(getLivreurData(), resource.data.partenaireId)
+             && (getLivreurData().zones is list && resource.data.zoneId in getLivreurData().zones);
+    }
+
+    // ── Admins collection ──
+    match /admins/{adminId} {
+      allow read: if isAuthenticated() && request.auth.uid == adminId;
+      allow update: if isAuthenticated() && request.auth.uid == adminId
+                       && request.resource.data.diff(resource.data).affectedKeys()
+                          .hasOnly(['failedLoginAttempts', 'lastLogin', 'fcmToken', 'fcmTokens']);
+      allow create, delete: if false;
+    }
+
+    // ── Partenaires collection ──
+    match /partenaires/{partenaireId} {
+      allow read: if isAuthenticated() && canAccessPartenaire(partenaireId);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin();
+      allow update: if isAuthenticated() && request.auth.uid == partenaireId
+                       && request.resource.data.diff(resource.data).affectedKeys()
+                          .hasOnly(['failedLoginAttempts', 'lastLogin', 'fcmToken', 'fcmTokens']);
+    }
+
+    // ── Closeuses collection ──
+    match /closeuses/{closeuseId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == closeuseId
+        || isAdmin()
+        || (isPartenaire() && resource.data.partenaireId == request.auth.uid)
+      );
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin();
+      allow update: if isAuthenticated() && request.auth.uid == closeuseId
+                       && request.resource.data.diff(resource.data).affectedKeys()
+                          .hasOnly(['failedLoginAttempts', 'lastLogin', 'fcmToken', 'fcmTokens']);
+    }
+
+    // ── Livreurs collection ──
+    match /livreurs/{livreurId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == livreurId
+        || isAdmin()
+        || (isCloseuse() && partnerMatches(getCloseuseData(), resource.data.partenaireId))
+        || (isPartenaire() && resource.data.partenaireId == request.auth.uid)
+        || (isGestionnaireStock() && partnerMatches(getGestionnaireStockData(), resource.data.partenaireId))
+        || (isSecretaire() && partnerMatches(getSecretaireData(), resource.data.partenaireId))
+      );
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin();
+      allow update: if isAuthenticated() && request.auth.uid == livreurId
+                       && request.resource.data.diff(resource.data).affectedKeys()
+                          .hasOnly(['isAvailable', 'fcmToken', 'fcmTokens', 'failedLoginAttempts', 'lastLogin']);
+    }
+
+    // ── Gestionnaires stock collection ──
+    match /gestionnaires_stock/{gestionnaireId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == gestionnaireId
+        || isAdmin()
+        || (isPartenaire() && resource.data.partenaireId == request.auth.uid)
+      );
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin();
+      allow update: if isAuthenticated() && request.auth.uid == gestionnaireId
+                       && request.resource.data.diff(resource.data).affectedKeys()
+                          .hasOnly(['failedLoginAttempts', 'lastLogin', 'fcmToken', 'fcmTokens']);
+    }
+
+    // ── Secrétaires collection ──
+    match /secretaires/{secretaireId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == secretaireId
+        || isAdmin()
+        || (isPartenaire() && resource.data.partenaireId == request.auth.uid)
+      );
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin();
+      allow update: if isAuthenticated() && request.auth.uid == secretaireId
+                       && request.resource.data.diff(resource.data).affectedKeys()
+                          .hasOnly(['failedLoginAttempts', 'lastLogin', 'fcmToken', 'fcmTokens']);
+    }
+
+    // ── Commandes collection ──
+    match /commandes/{commandeId} {
+      allow read: if isAdmin();
+      allow read: if isCloseuse()
+                     && resource.data.closeuseId == request.auth.uid;
+      allow read: if isSecretaire()
+                     && partnerMatches(getSecretaireData(), resource.data.partenaireId);
+      allow read: if isGestionnaireStock()
+                     && partnerMatches(getGestionnaireStockData(), resource.data.partenaireId);
+      allow read: if isLivreur()
+                     && resource.data.livreurId == request.auth.uid;
+      allow read: if livreurCanSeeAvailableCommande();
+      allow read: if isPartenaire()
+                     && resource.data.partenaireId == request.auth.uid;
+
+      allow create: if isCloseuse()
+                       && partnerMatches(getCloseuseData(), request.resource.data.partenaireId)
+                       && request.resource.data.closeuseId == request.auth.uid;
+      allow create: if isSecretaire()
+                       && partnerMatches(getSecretaireData(), request.resource.data.partenaireId)
+                       && request.resource.data.closeuseId == request.auth.uid;
+
+      allow update: if isAdmin();
+
+      allow update: if isLivreur()
+                       && resource.data.livreurId == request.auth.uid
+                       && request.resource.data.livreurId == request.auth.uid
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'status',
+                         'updatedAt',
+                         'failureReason',
+                         'failureComment',
+                         'failureQuantity',
+                         'scheduledRetryDate',
+                         'proofPhotoUrl',
+                         'paymentStatus',
+                         'deliveredAt',
+                         'fundsRemittedToPlatformAt',
+                         'fundsRemittedToPlatformBy',
+                         'platformRemittanceProofPhotoUrl'
+                       ])
+                       && request.resource.data.status in ['prise_en_charge', 'en_cours', 'livree', 'tentative_echouee', 'retournee'];
+
+      // Livreur releasing commande back to en_attente (client unavailable)
+      allow update: if isLivreur()
+                       && resource.data.livreurId == request.auth.uid
+                       && resource.data.status == 'prise_en_charge'
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'status',
+                         'updatedAt',
+                         'failureReason',
+                         'failureComment',
+                         'livreurId',
+                         'takenAt'
+                       ])
+                       && request.resource.data.status == 'en_attente';
+
+      allow update: if isCloseuse()
+                       && resource.data.closeuseId == request.auth.uid
+                       && resource.data.status == 'en_attente'
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'client',
+                         'produitId',
+                         'produitNom',
+                         'produitPhotoUrl',
+                         'quantity',
+                         'price',
+                         'deliveryFee',
+                         'deliveryFeeChargedTo',
+                         'shippingFee',
+                         'shippingFeeChargedTo',
+                         'totalAmount',
+                         'zoneId',
+                         'note',
+                         'updatedAt',
+                         'status',
+                         'cancelledAt'
+                       ])
+                       && request.resource.data.status in ['en_attente', 'annulee'];
+
+      allow update: if isSecretaire()
+                       && partnerMatches(getSecretaireData(), resource.data.partenaireId)
+                       && resource.data.status == 'en_attente'
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'client',
+                         'produitId',
+                         'produitNom',
+                         'produitPhotoUrl',
+                         'quantity',
+                         'price',
+                         'deliveryFee',
+                         'deliveryFeeChargedTo',
+                         'shippingFee',
+                         'shippingFeeChargedTo',
+                         'totalAmount',
+                         'zoneId',
+                         'note',
+                         'updatedAt',
+                         'status',
+                         'cancelledAt'
+                       ])
+                       && request.resource.data.status in ['en_attente', 'annulee'];
+
+      allow update: if isPartenaire()
+                       && resource.data.partenaireId == request.auth.uid
+                       && resource.data.status == 'en_attente'
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'client',
+                         'produitId',
+                         'produitNom',
+                         'produitPhotoUrl',
+                         'quantity',
+                         'price',
+                         'deliveryFee',
+                         'deliveryFeeChargedTo',
+                         'shippingFee',
+                         'shippingFeeChargedTo',
+                         'totalAmount',
+                         'zoneId',
+                         'note',
+                         'updatedAt',
+                         'status',
+                         'cancelledAt'
+                       ])
+                       && request.resource.data.status in ['en_attente', 'annulee'];
+
+      allow update: if isPartenaire()
+                       && resource.data.partenaireId == request.auth.uid
+                       && resource.data.status == 'livree'
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'partnerSettlementId',
+                         'partnerSettlementAt',
+                         'partnerSettlementBy',
+                         'paymentStatus',
+                         'updatedAt'
+                       ]);
+
+      allow update: if isGestionnaireStock()
+                       && partnerMatches(getGestionnaireStockData(), resource.data.partenaireId)
+                       && resource.data.status == 'retournee'
+                       && request.resource.data.warehouseReturnReceivedBy == request.auth.uid
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'warehouseReturnReceivedAt',
+                         'warehouseReturnReceivedBy',
+                         'warehouseReturnProofPhotoUrl',
+                         'warehouseReturnDisposition',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if false;
+    }
+
+    // ── Zones collection ──
+    match /zones/{zoneId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ── Activity log (audit trail) ──
+    match /activity_log/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated();
+      allow update, delete: if false;
+    }
+
+    // ── Produit catalogue ──
+    match /produits_catalogue/{produitId} {
+      allow read: if isAuthenticated();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin();
+      allow update: if isGestionnaireStock()
+                       && partnerMatches(getGestionnaireStockData(), resource.data.partenaireId)
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'stockDisponible',
+                         'stockEndommage',
+                         'stockQuarantaine'
+                       ]);
+    }
+
+    // ── Stock livreurs ──
+    match /stock_livreurs/{stockId} {
+      allow read: if isAdmin()
+                    || (isLivreur() && resource.data.livreurId == request.auth.uid)
+                    || (isPartenaire() && resource.data.partenaireId == request.auth.uid)
+                    || (isGestionnaireStock() && partnerMatches(getGestionnaireStockData(), resource.data.partenaireId));
+
+      allow create: if isAdmin()
+                      || (
+                        isGestionnaireStock()
+                        && partnerMatches(getGestionnaireStockData(), request.resource.data.partenaireId)
+                        && request.resource.data.keys().hasOnly([
+                          'livreurId',
+                          'partenaireId',
+                          'produitId',
+                          'produitNom',
+                          'quantite',
+                          'quantiteReservee',
+                          'seuilAlerte',
+                          'updatedAt'
+                        ])
+                        && request.resource.data.quantite is int
+                        && request.resource.data.quantiteReservee is int
+                        && request.resource.data.quantite >= 0
+                        && request.resource.data.quantiteReservee >= 0
+                        && request.resource.data.quantiteReservee <= request.resource.data.quantite
+                      );
+
+      allow update: if isAdmin();
+
+      allow update: if isGestionnaireStock()
+                       && partnerMatches(getGestionnaireStockData(), resource.data.partenaireId)
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'livreurId',
+                         'partenaireId',
+                         'produitId',
+                         'produitNom',
+                         'quantite',
+                         'quantiteReservee',
+                         'seuilAlerte',
+                         'updatedAt'
+                       ])
+                       && request.resource.data.quantite is int
+                       && request.resource.data.quantiteReservee is int
+                       && request.resource.data.quantite >= 0
+                       && request.resource.data.quantiteReservee >= 0
+                       && request.resource.data.quantiteReservee <= request.resource.data.quantite;
+
+      allow update: if isLivreur()
+                       && resource.data.livreurId == request.auth.uid
+                       && request.resource.data.livreurId == request.auth.uid
+                       && request.resource.data.partenaireId == resource.data.partenaireId
+                       && request.resource.data.produitId == resource.data.produitId
+                       && request.resource.data.produitNom == resource.data.produitNom
+                       && request.resource.data.seuilAlerte == resource.data.seuilAlerte
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'quantite',
+                         'quantiteReservee',
+                         'updatedAt'
+                       ])
+                       && request.resource.data.quantite is int
+                       && request.resource.data.quantiteReservee is int
+                       && request.resource.data.quantite >= 0
+                       && request.resource.data.quantiteReservee >= 0
+                       && request.resource.data.quantiteReservee <= request.resource.data.quantite
+                       && request.resource.data.quantite <= resource.data.quantite;
+
+      allow delete: if false;
+    }
+
+    // ── Demandes de réappro ──
+    match /demandes_reappro/{demandeId} {
+      allow read: if isAdmin()
+                    || (isLivreur() && resource.data.livreurId == request.auth.uid)
+                    || (isPartenaire() && resource.data.partenaireId == request.auth.uid)
+                    || (isGestionnaireStock() && partnerMatches(getGestionnaireStockData(), resource.data.partenaireId));
+
+      allow create: if isLivreur()
+                      && request.resource.data.livreurId == request.auth.uid
+                      && partnerMatches(getLivreurData(), request.resource.data.partenaireId)
+                      && request.resource.data.keys().hasOnly([
+                        'partenaireId',
+                        'livreurId',
+                        'livreurNom',
+                        'produitId',
+                        'produitNom',
+                        'quantiteDemandee',
+                        'quantiteServie',
+                        'status',
+                        'noteLivreur',
+                        'createdAt'
+                      ])
+                      && request.resource.data.quantiteDemandee is int
+                      && request.resource.data.quantiteDemandee > 0
+                      && request.resource.data.quantiteServie == 0
+                      && request.resource.data.status == 'en_attente';
+
+      allow update: if isAdmin()
+                       || (
+                         isGestionnaireStock()
+                         && partnerMatches(getGestionnaireStockData(), resource.data.partenaireId)
+                         && request.resource.data.processedBy == request.auth.uid
+                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                           'status',
+                           'quantiteServie',
+                           'noteGestionnaire',
+                           'processedAt',
+                           'processedBy'
+                         ])
+                       );
+
+      allow delete: if false;
+    }
+
+    // ── Stock gestionnaires (allocations admin → gestionnaire) ──
+    match /stock_gestionnaires/{stockId} {
+      allow read: if isAdmin()
+                    || (isGestionnaireStock() && resource.data.gestionnaireId == request.auth.uid)
+                    || (isPartenaire() && resource.data.partenaireId == request.auth.uid);
+
+      allow create, update: if isAdmin();
+
+      allow delete: if false;
+    }
+
+    // ── Mouvements stock ──
+    match /mouvements_stock/{mouvementId} {
+      allow read: if isAdmin()
+                    || (isPartenaire() && resource.data.partenaireId == request.auth.uid)
+                    || (isGestionnaireStock() && partnerMatches(getGestionnaireStockData(), resource.data.partenaireId));
+      allow create: if isAdmin()
+                      || (
+                        isGestionnaireStock()
+                        && partnerMatches(getGestionnaireStockData(), request.resource.data.partenaireId)
+                      );
+      allow update, delete: if false;
+    }
+
+    // ── Partner settlements ──
+    match /partner_settlements/{settlementId} {
+      allow read: if isAdmin()
+                    || (isPartenaire() && resource.data.partenaireId == request.auth.uid);
+      allow create: if isAdmin()
+                      || (
+                        isPartenaire()
+                        && request.resource.data.partenaireId == request.auth.uid
+                      );
+      allow update, delete: if false;
+    }
+
+    // ── Notifications ──
+    match /notifications/{notifId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']);
+      allow delete: if false;
+    }
+  }
+}

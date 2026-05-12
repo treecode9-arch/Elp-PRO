@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contrat de Prestation — TreeCode / Express Logistics Pro</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Georgia', serif;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #1a1a1a;
+      background: #f5f5f5;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 20px auto;
+      background: #fff;
+      padding: 22mm 22mm 20mm 22mm;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2.5px solid #1565C0;
+      padding-bottom: 16px;
+      margin-bottom: 28px;
+    }
+    .header-left { max-width: 50%; }
+    .header-right { text-align: right; max-width: 46%; }
+
+    .company-name {
+      font-size: 17px;
+      font-weight: bold;
+      color: #1565C0;
+      letter-spacing: 0.5px;
+    }
+    .company-sub {
+      font-size: 11px;
+      color: #555;
+      margin-top: 3px;
+    }
+
+    .doc-title {
+      font-size: 11px;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .doc-ref {
+      font-size: 12px;
+      font-weight: bold;
+      color: #1a1a1a;
+      margin-top: 4px;
+    }
+    .doc-date {
+      font-size: 11px;
+      color: #555;
+      margin-top: 2px;
+    }
+
+    /* Title block */
+    .title-block {
+      text-align: center;
+      margin: 32px 0 28px;
+    }
+    .title-block h1 {
+      font-size: 20px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #1a1a1a;
+    }
+    .title-underline {
+      width: 80px;
+      height: 3px;
+      background: #1565C0;
+      margin: 10px auto 0;
+      border-radius: 2px;
+    }
+
+    /* Parties */
+    .parties-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .party-box {
+      border: 1px solid #dde3ee;
+      border-radius: 6px;
+      padding: 16px 18px;
+      background: #f9fafb;
+    }
+    .party-box.highlight { background: #EFF4FF; border-color: #1565C0; }
+    .party-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #1565C0;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .party-name {
+      font-size: 14px;
+      font-weight: bold;
+      color: #111;
+      margin-bottom: 6px;
+    }
+    .party-detail {
+      font-size: 11.5px;
+      color: #444;
+      margin-bottom: 2px;
+    }
+    .party-detail span { font-weight: bold; color: #222; }
+
+    /* Section */
+    .section { margin-bottom: 24px; }
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: bold;
+      color: #1565C0;
+      border-bottom: 1px solid #dde3ee;
+      padding-bottom: 5px;
+      margin-bottom: 12px;
+    }
+    .section-title .num {
+      display: inline-block;
+      background: #1565C0;
+      color: #fff;
+      width: 20px;
+      height: 20px;
+      border-radius: 3px;
+      text-align: center;
+      line-height: 20px;
+      font-size: 11px;
+      margin-right: 8px;
+    }
+
+    p { margin-bottom: 8px; font-size: 12.5px; }
+
+    /* Deliverables table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 12px;
+    }
+    thead tr { background: #1565C0; color: #fff; }
+    thead th {
+      padding: 9px 12px;
+      text-align: left;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    tbody tr { border-bottom: 1px solid #e8ecf5; }
+    tbody tr:nth-child(even) { background: #f9fafb; }
+    tbody td { padding: 9px 12px; vertical-align: top; }
+    tfoot tr { background: #EFF4FF; border-top: 2px solid #1565C0; }
+    tfoot td {
+      padding: 10px 12px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .amount { text-align: right; }
+
+    /* Financial summary */
+    .finance-box {
+      border: 1.5px solid #1565C0;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .finance-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 18px;
+      font-size: 12.5px;
+      border-bottom: 1px solid #dde3ee;
+    }
+    .finance-row:last-child { border-bottom: none; }
+    .finance-row.total {
+      background: #1565C0;
+      color: #fff;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .finance-row.sub { background: #f0f4ff; }
+    .finance-label { }
+    .finance-val { font-weight: bold; }
+
+    /* Milestones */
+    .milestone {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .milestone-dot {
+      min-width: 28px;
+      height: 28px;
+      background: #1565C0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+    .milestone-content { flex: 1; }
+    .milestone-title { font-weight: bold; font-size: 12.5px; }
+    .milestone-desc { font-size: 11.5px; color: #555; }
+
+    /* Signatures */
+    .signature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-top: 28px;
+    }
+    .sig-box {
+      border: 1px dashed #999;
+      border-radius: 6px;
+      padding: 20px 16px 16px;
+      min-height: 120px;
+    }
+    .sig-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #1565C0;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .sig-name { font-size: 12px; font-weight: bold; margin-top: 8px; }
+    .sig-role { font-size: 11px; color: #666; }
+    .sig-line {
+      border-bottom: 1px solid #ccc;
+      margin: 40px 0 8px;
+      width: 80%;
+    }
+    .sig-note { font-size: 10px; color: #aaa; }
+
+    /* Footer */
+    .doc-footer {
+      margin-top: 28px;
+      padding-top: 12px;
+      border-top: 1px solid #dde3ee;
+      text-align: center;
+      font-size: 10.5px;
+      color: #999;
+    }
+
+    /* Print */
+    @media print {
+      body { background: #fff; }
+      .page { margin: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── Header ── -->
+  <div class="header">
+    <div class="header-left">
+      <div class="company-name">TreeCode</div>
+      <div class="company-sub">Développement logiciel & Solutions digitales</div>
+      <div class="company-sub">Dakar, Sénégal</div>
+      <div class="company-sub">NINEA : 0115003390 1A1 &nbsp;|&nbsp; RCCM : SN DKR 2024 A 36196</div>
+    </div>
+    <div class="header-right">
+      <div class="doc-title">Contrat de prestation</div>
+      <div class="doc-ref">N° TC-2026-0418-001</div>
+      <div class="doc-date">Date : 18 avril 2026</div>
+    </div>
+  </div>
+
+  <!-- ── Title ── -->
+  <div class="title-block">
+    <h1>Contrat de Prestation de Services</h1>
+    <div class="title-underline"></div>
+  </div>
+
+  <!-- ── Parties ── -->
+  <div class="parties-grid">
+    <div class="party-box highlight">
+      <div class="party-label">Le Prestataire</div>
+      <div class="party-name">TreeCode</div>
+      <div class="party-detail">Représenté par : <span>Mr Parfait O. ASSOUME</span></div>
+      <div class="party-detail">Qualité : <span>Gérant</span></div>
+      <div class="party-detail">NINEA : <span>0115003390 1A1</span></div>
+      <div class="party-detail">RCCM : <span>SN DKR 2024 A 36196</span></div>
+      <div class="party-detail">Adresse : <span>Dakar, Sénégal</span></div>
+    </div>
+    <div class="party-box">
+      <div class="party-label">Le Client</div>
+      <div class="party-name">Express Logistics Pro</div>
+      <div class="party-detail">NINEA : <span>011735589 1C1</span></div>
+      <div class="party-detail">RCCM : <span>SN DKR 2024 A 49865</span></div>
+      <div class="party-detail">Adresse : <span>Dakar, Sénégal</span></div>
+    </div>
+  </div>
+
+  <!-- ── Art. 1 Objet ── -->
+  <div class="section">
+    <div class="section-title"><span class="num">1</span>Objet du contrat</div>
+    <p>
+      Le présent contrat a pour objet de définir les conditions dans lesquelles
+      <strong>TreeCode</strong>, ci-après désigné « le Prestataire », s'engage à fournir
+      à <strong>Express Logistics Pro</strong>, ci-après désigné « le Client », les
+      prestations de développement informatique détaillées à l'article 2.
+    </p>
+    <p>
+      Les deux parties reconnaissent avoir pris connaissance de l'ensemble des termes
+      du présent contrat et s'engagent à les respecter de bonne foi.
+    </p>
+  </div>
+
+  <!-- ── Art. 2 Prestations ── -->
+  <div class="section">
+    <div class="section-title"><span class="num">2</span>Nature et étendue des prestations</div>
+    <p>Le Prestataire s'engage à concevoir, développer et livrer les livrables suivants :</p>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Livrable</th>
+          <th>Description</th>
+          <th class="amount">Montant (FCFA)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>01</td>
+          <td><strong>Application mobile Android</strong></td>
+          <td>Application native Flutter compilée pour Android (APK / Play Store ready), incluant tous les modules définis dans le cahier des charges.</td>
+          <td class="amount" rowspan="2" style="vertical-align:middle;font-weight:bold;">500 000</td>
+        </tr>
+        <tr>
+          <td>02</td>
+          <td><strong>Application mobile iOS</strong></td>
+          <td>Application native Flutter compilée pour iOS (App Store ready), fonctionnellement identique à la version Android.</td>
+        </tr>
+        <tr>
+          <td>03</td>
+          <td><strong>Site web vitrine</strong></td>
+          <td>Site web de présentation de la plateforme Express Logistics Pro, développé en Flutter Web, responsive et déployable.</td>
+          <td class="amount">Inclus</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" style="text-align:right; padding-right: 16px;">Total développement</td>
+          <td class="amount">500 000 FCFA</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <p style="margin-top:12px;">
+      La prestation comprend également le déploiement initial, la remise du code source,
+      et une période de garantie de correction de bugs de <strong>30 jours</strong>
+      après la livraison finale.
+    </p>
+  </div>
+
+  <!-- ── Art. 3 Conditions financières ── -->
+  <div class="section">
+    <div class="section-title"><span class="num">3</span>Conditions financières</div>
+    <p>Le montant total de la prestation est fixé par accord entre les parties comme suit :</p>
+    <div class="finance-box">
+      <div class="finance-row sub">
+        <div class="finance-label">Développement — Application mobile (Android &amp; iOS) + Site web vitrine</div>
+        <div class="finance-val">500 000 FCFA</div>
+      </div>
+      <div class="finance-row sub">
+        <div class="finance-label">Acompte versé à la signature du contrat</div>
+        <div class="finance-val">150 000 FCFA</div>
+      </div>
+      <div class="finance-row sub">
+        <div class="finance-label">Solde restant dû à la livraison finale</div>
+        <div class="finance-val">350 000 FCFA</div>
+      </div>
+      <div class="finance-row total">
+        <div class="finance-label">TOTAL DU CONTRAT</div>
+        <div class="finance-val">500 000 FCFA</div>
+      </div>
+    </div>
+    <p>
+      Tous les montants sont exprimés en Francs CFA (XOF). Les paiements sont effectués
+      par virement bancaire ou par mobile money (Wave / Orange Money) au bénéfice de
+      <strong>TreeCode</strong>.
+    </p>
+    <p>
+      Aucun frais supplémentaire ne pourra être facturé sans accord préalable écrit du Client,
+      sauf en cas de modification du cahier des charges à la demande de ce dernier.
+    </p>
+  </div>
+
+  <!-- ── Art. 4 Échéancier ── -->
+  <div class="section">
+    <div class="section-title"><span class="num">4</span>Échéancier de paiement</div>
+
+    <div class="milestone">
+      <div class="milestone-dot">1</div>
+      <div class="milestone-content">
+        <div class="milestone-title">Acompte — À la signature : 150 000 FCFA</div>
+        <div class="milestone-desc">Versement de l'acompte permettant le démarrage effectif des travaux.</div>
+      </div>
+    </div>
+
+    <div class="milestone">
+      <div class="milestone-dot">2</div>
+      <div class="milestone-content">
+        <div class="milestone-title">Solde — À la livraison finale : 350 000 FCFA</div>
+        <div class="milestone-desc">Versement du solde dans les 5 jours ouvrables suivant la réception et validation des livrables par le Client.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Art. 5 Délais ── -->
+  <div class="section">
+    <div class="section-title"><span class="num">5</span>Délais d'exécution</div>
+    <p>
+      Les travaux débuteront à la réception de l'acompte prévu à l'article 4.
+      La durée prévisionnelle de réalisation est fixée d'un commun accord entre les parties
+      et confirmée par écrit (email ou message) lors du démarrage effectif du projet.
+    </p>
+    <p>
+      Tout retard imputable au Client (absence de retours, non-fourniture d'éléments nécessaires,
+      demandes de modification) entraîne automatiquement un report du délai de livraison
+      équivalent sans pénalité pour le Prestataire.
+    </p>
+  </div>
+
+  <!-- ── Art. 6 Propriété intellectuelle ── -->
+  <div class="section">
+    <div class="section-title"><span class="num">6</span>Propriété intellectuelle</div>
+    <p>
+      À compter du règlement intégral du montant contractuel, le Client acquiert la pleine
+      propriété des livrables produits dans le cadre du présent contrat, y compris le code
+      source, les interfaces graphiques et les actifs numériques spécifiquement créés pour
+      ce projet.
+    </p>
+    <p>
+      Le Prestataire se réserve le droit de mentionner le projet dans son portfolio à des
+      fins de référencement commercial, sauf opposition expresse du Client.
+    </p>
+  </div>
+
+  <!-- ── Art. 7 Confidentialité ── -->
+  <div class="section">
+    <div class="section-title"><span class="num">7</span>Confidentialité</div>
+    <p>
+      Les deux parties s'engagent à traiter comme strictement confidentielles toutes les
+      informations techniques, commerciales ou stratégiques échangées dans le cadre du
+      présent contrat, et ce pendant toute la durée du contrat et pour une période de
+      <strong>2 ans</strong> après son terme.
+    </p>
+  </div>
+
+  <!-- ── Art. 8 Résiliation ── -->
+  <div class="section">
+    <div class="section-title"><span class="num">8</span>Résiliation</div>
+    <p>
+      En cas de résiliation à l'initiative du Client, les sommes déjà versées restent
+      acquises au Prestataire en compensation du travail réalisé. Les livrables partiels
+      correspondant aux phases complétées seront remis au Client.
+    </p>
+    <p>
+      En cas de manquement grave du Prestataire à ses obligations non corrigé dans un
+      délai de 15 jours suivant mise en demeure, le Client peut résilier le contrat et
+      obtenir le remboursement de l'acompte versé.
+    </p>
+  </div>
+
+  <!-- ── Art. 9 Droit applicable ── -->
+  <div class="section">
+    <div class="section-title"><span class="num">9</span>Droit applicable et règlement des litiges</div>
+    <p>
+      Le présent contrat est soumis au droit sénégalais. En cas de litige, les parties
+      s'engagent à rechercher une solution amiable avant tout recours judiciaire.
+      À défaut, le Tribunal de Commerce de Dakar sera seul compétent.
+    </p>
+  </div>
+
+  <!-- ── Signatures ── -->
+  <div class="section">
+    <div class="section-title"><span class="num">10</span>Signatures</div>
+    <p>
+      Fait à Dakar, en deux (2) exemplaires originaux, le <strong>18 avril 2026</strong>.
+      Chaque partie reconnaît avoir reçu un exemplaire signé.
+    </p>
+
+    <div class="signature-grid">
+      <div class="sig-box">
+        <div class="sig-label">Pour le Prestataire</div>
+        <div class="sig-name">TreeCode</div>
+        <div class="sig-role">Mr Parfait O. ASSOUME — Gérant</div>
+        <div class="sig-line"></div>
+        <div class="sig-note">Signature &amp; cachet</div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-label">Pour le Client</div>
+        <div class="sig-name">Express Logistics Pro</div>
+        <div class="sig-role">Représentant légal — Nom &amp; Qualité</div>
+        <div class="sig-line"></div>
+        <div class="sig-note">Signature &amp; cachet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Footer ── -->
+  <div class="doc-footer">
+    Contrat N° TC-2026-0418-001 &nbsp;|&nbsp; TreeCode — NINEA 0115003390 1A1 — RCCM SN DKR 2024 A 36196
+    &nbsp;|&nbsp; Express Logistics Pro — NINEA 011735589 1C1 — RCCM SN DKR 2024 A 49865
+  </div>
+
+</div>
+</body>
+</html>

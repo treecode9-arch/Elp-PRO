@@ -1,0 +1,10 @@
+# Copiez ce fichier vers `android/key.properties` (déjà dans .gitignore)
+# et remplissez les valeurs correspondant à votre keystore de release.
+#
+# NE JAMAIS COMMIT key.properties NI LE FICHIER .jks.
+
+storePassword=VOTRE_MOT_DE_PASSE_KEYSTORE
+keyPassword=VOTRE_MOT_DE_PASSE_ALIAS
+keyAlias=elp
+# Chemin absolu vers le fichier .jks (utilisez / même sous Windows).
+storeFile=C:/Users/Parfait/elp-release-key.jks

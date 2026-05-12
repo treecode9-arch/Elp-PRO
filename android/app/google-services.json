@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1053851385035",
+    "firebase_url": "https://express-logistics-pro-default-rtdb.firebaseio.com",
+    "project_id": "express-logistics-pro",
+    "storage_bucket": "express-logistics-pro.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1053851385035:android:2b76cf136f2e0ab54f6f4e",
+        "android_client_info": {
+          "package_name": "com.expresslogistics.pro"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1053851385035-sehkodbip9n9gikkub63jj17cjs274sr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDiveflswTJFt8YwkG-CgVNLuC36r5KLZM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1053851385035-sehkodbip9n9gikkub63jj17cjs274sr.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1053851385035-ak9qeigosrnkgah8iebbfohnumfcp8vc.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.expresslogistics.pro"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,48 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "express-logistics-pro",
+          "appId": "1:1053851385035:android:2b76cf136f2e0ab54f6f4e",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "express-logistics-pro",
+          "configurations": {
+            "android": "1:1053851385035:android:2b76cf136f2e0ab54f6f4e",
+            "ios": "1:1053851385035:ios:525860e9bd837c724f6f4e",
+            "web": "1:1053851385035:web:8ccbb67e0cf9810e4f6f4e"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "eur3",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "functions": {
+    "source": "functions"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
